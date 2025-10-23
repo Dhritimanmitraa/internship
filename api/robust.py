@@ -1,17 +1,37 @@
+"""
+Robust Flask App for Vercel with Error Handling
+
+This is an enhanced fallback Flask application that gracefully handles errors
+when the full application cannot be loaded. It tries to load the full app but
+falls back to a simple success page if anything fails.
+
+Key Features:
+    - Attempts to load full application functionality
+    - Graceful error handling with fallback pages
+    - Health check endpoint
+    - Database connection testing
+    - Error reporting
+
+This version is more robust than simple.py and provides better debugging
+information when things go wrong.
+"""
+
 import sys
 import os
 import traceback
 
-# Add the parent directory to the path
+# Add the parent directory to the path for imports
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # For serverless environment, set writable instance path
+# Use /tmp which is writable in Vercel's serverless environment
 if os.environ.get('DATABASE_URL'):
     os.environ['FLASK_INSTANCE_PATH'] = '/tmp'
 
 from flask import Flask, jsonify, render_template_string
 
 # Create a simple Flask app that handles errors gracefully
+# This app will attempt to load the full application but won't crash if it fails
 app = Flask(__name__, 
             template_folder='../templates',
             static_folder='../static',
@@ -20,6 +40,7 @@ app = Flask(__name__,
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or 'dev-secret-key'
 
 # Simple success page template
+# This HTML is shown when deployment is successful
 SUCCESS_TEMPLATE = '''
 <!DOCTYPE html>
 <html lang="en">

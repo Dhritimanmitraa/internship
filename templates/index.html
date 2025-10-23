@@ -5,23 +5,57 @@
 <div class="blogger-hero-section">
     <div class="container">
         <div class="hero-content-wrapper">
-            <!-- Decorative Elements -->
-            <div class="decorative-elements">
-                <!-- Left side decorations -->
-                <div class="decoration-group left-decorations">
-                    <div class="decoration spoon" data-animation="float"></div>
-                    <div class="decoration whisk" data-animation="float-delay"></div>
-                    <div class="decoration cherries" data-animation="bounce"></div>
-                    <div class="decoration dots-1"></div>
-                    <div class="decoration bowl"></div>
+            <!-- Decorative Elements with Dynamic Themes -->
+            <div class="decorative-elements" id="theme-container">
+                <!-- Theme 1: Cooking Blog (Default) -->
+                <div class="theme-group active" data-theme="cooking">
+                    <div class="decoration-group left-decorations">
+                        <div class="decoration spoon" data-animation="float"></div>
+                        <div class="decoration whisk" data-animation="float-delay"></div>
+                        <div class="decoration cherries" data-animation="bounce"></div>
+                        <div class="decoration dots-1"></div>
+                        <div class="decoration bowl"></div>
+                    </div>
+                    <div class="decoration-group right-decorations">
+                        <div class="decoration rolling-pin" data-animation="float"></div>
+                        <div class="decoration measuring-cup" data-animation="float-delay"></div>
+                        <div class="decoration pie" data-animation="rotate"></div>
+                        <div class="decoration dots-2"></div>
+                    </div>
                 </div>
                 
-                <!-- Right side decorations -->
-                <div class="decoration-group right-decorations">
-                    <div class="decoration rolling-pin" data-animation="float"></div>
-                    <div class="decoration measuring-cup" data-animation="float-delay"></div>
-                    <div class="decoration pie" data-animation="rotate"></div>
-                    <div class="decoration dots-2"></div>
+                <!-- Theme 2: Tech Blog -->
+                <div class="theme-group" data-theme="tech">
+                    <div class="decoration-group left-decorations">
+                        <div class="decoration phone" data-animation="float"></div>
+                        <div class="decoration tablet" data-animation="float-delay"></div>
+                        <div class="decoration watch" data-animation="bounce"></div>
+                        <div class="decoration drone" data-animation="float"></div>
+                        <div class="decoration dots-1"></div>
+                    </div>
+                    <div class="decoration-group right-decorations">
+                        <div class="decoration laptop" data-animation="float"></div>
+                        <div class="decoration camera" data-animation="float-delay"></div>
+                        <div class="decoration speaker" data-animation="rotate"></div>
+                        <div class="decoration dots-2"></div>
+                    </div>
+                </div>
+                
+                <!-- Theme 3: Family/Lifestyle Blog -->
+                <div class="theme-group" data-theme="family">
+                    <div class="decoration-group left-decorations">
+                        <div class="decoration vase" data-animation="float"></div>
+                        <div class="decoration cup" data-animation="float-delay"></div>
+                        <div class="decoration plant" data-animation="bounce"></div>
+                        <div class="decoration photo-frame" data-animation="float"></div>
+                        <div class="decoration dots-1"></div>
+                    </div>
+                    <div class="decoration-group right-decorations">
+                        <div class="decoration letter-a" data-animation="float"></div>
+                        <div class="decoration letter-b" data-animation="float-delay"></div>
+                        <div class="decoration letter-c" data-animation="rotate"></div>
+                        <div class="decoration dots-2"></div>
+                    </div>
                 </div>
             </div>
             
@@ -237,6 +271,24 @@
     height: 100%;
     pointer-events: none;
     z-index: 1;
+}
+
+/* Theme Groups - Only one visible at a time */
+.theme-group {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    pointer-events: none;
+}
+
+.theme-group.active {
+    opacity: 1;
+    transform: scale(1);
 }
 
 .decoration-group {
@@ -458,6 +510,165 @@
         transparent 20px
     );
     opacity: 0.3;
+}
+
+/* Tech Theme Decorations */
+.phone {
+    left: 5%;
+    bottom: 20%;
+    width: 50px;
+    height: 90px;
+    background: #4a90e2;
+    border-radius: 10px;
+    transform: rotate(15deg);
+}
+
+.phone::before {
+    content: '12:35';
+    position: absolute;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: white;
+    font-weight: bold;
+}
+
+.tablet {
+    left: 8%;
+    bottom: 35%;
+    width: 70px;
+    height: 100px;
+    background: #4a90e2;
+    border-radius: 8px;
+    transform: rotate(-10deg);
+}
+
+.watch {
+    left: 12%;
+    bottom: 50%;
+    width: 50px;
+    height: 50px;
+    background: #4a90e2;
+    border-radius: 50%;
+    transform: rotate(20deg);
+}
+
+.watch::before {
+    content: '♥';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 20px;
+    color: white;
+}
+
+.drone {
+    left: 3%;
+    bottom: 60%;
+    width: 60px;
+    height: 40px;
+    background: #4a90e2;
+    border-radius: 50% 50% 0 0;
+    transform: rotate(-25deg);
+}
+
+.laptop {
+    right: 8%;
+    top: 25%;
+    width: 90px;
+    height: 60px;
+    background: #4a90e2;
+    border-radius: 5px;
+    transform: rotate(20deg);
+}
+
+.camera {
+    right: 5%;
+    top: 40%;
+    width: 60px;
+    height: 70px;
+    background: #4a90e2;
+    border-radius: 0 0 20px 20px;
+    transform: rotate(-15deg);
+}
+
+.speaker {
+    right: 10%;
+    bottom: 20%;
+    width: 50px;
+    height: 80px;
+    background: #4a90e2;
+    border-radius: 5px;
+    transform: rotate(25deg);
+}
+
+/* Family Theme Decorations */
+.vase {
+    left: 5%;
+    bottom: 18%;
+    width: 60px;
+    height: 80px;
+    background: #d69e9e;
+    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+    transform: rotate(-10deg);
+}
+
+.cup {
+    left: 8%;
+    bottom: 32%;
+    width: 50px;
+    height: 60px;
+    background: #d69e9e;
+    border-radius: 0 0 30px 30px;
+    transform: rotate(15deg);
+}
+
+.plant {
+    left: 3%;
+    bottom: 50%;
+    width: 40px;
+    height: 50px;
+    background: #8fbc8f;
+    border-radius: 50%;
+    transform: rotate(-20deg);
+}
+
+.photo-frame {
+    left: 10%;
+    bottom: 65%;
+    width: 60px;
+    height: 60px;
+    background: #d69e9e;
+    border: 5px solid white;
+    border-radius: 5px;
+    transform: rotate(10deg);
+}
+
+.letter-a, .letter-b, .letter-c {
+    font-size: 60px;
+    font-weight: bold;
+    color: white;
+    opacity: 0.8;
+}
+
+.letter-a {
+    right: 12%;
+    top: 25%;
+    transform: rotate(-15deg);
+}
+
+.letter-b {
+    right: 5%;
+    top: 40%;
+    transform: rotate(10deg);
+}
+
+.letter-c {
+    right: 8%;
+    bottom: 25%;
+    transform: rotate(-20deg);
 }
 
 /* Hero Text */
@@ -914,6 +1125,27 @@ document.addEventListener('DOMContentLoaded', function() {
     postCards.forEach(function(card) {
         const delay = card.getAttribute('data-animation-delay');
         card.style.animationDelay = delay + 's';
+    });
+    
+    // Dynamic theme switching on hover
+    const themeContainer = document.getElementById('theme-container');
+    const themes = ['cooking', 'tech', 'family'];
+    let currentThemeIndex = 0;
+    
+    // Cycle through themes automatically every 4 seconds
+    setInterval(function() {
+        const themeGroups = document.querySelectorAll('.theme-group');
+        themeGroups[currentThemeIndex].classList.remove('active');
+        currentThemeIndex = (currentThemeIndex + 1) % themes.length;
+        themeGroups[currentThemeIndex].classList.add('active');
+    }, 4000);
+    
+    // Also allow manual trigger on hover (optional)
+    themeContainer.addEventListener('mouseenter', function() {
+        const themeGroups = document.querySelectorAll('.theme-group');
+        themeGroups[currentThemeIndex].classList.remove('active');
+        currentThemeIndex = (currentThemeIndex + 1) % themes.length;
+        themeGroups[currentThemeIndex].classList.add('active');
     });
 });
 </script>

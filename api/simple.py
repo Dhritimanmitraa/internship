@@ -1,12 +1,30 @@
+"""
+Simple Flask App for Vercel Fallback
+
+This is a minimal Flask application used as a fallback when the full application
+cannot be loaded. It provides basic endpoints and a success page to verify
+deployment is working.
+
+This is typically used during initial deployment or when there are database
+connection issues. Once the full app is working, it redirects to the full
+functionality.
+
+Purpose:
+    - Verify Vercel deployment is working
+    - Provide a basic health check
+    - Show deployment status
+"""
+
 import sys
 import os
 
-# Add the parent directory to the path
+# Add the parent directory to the path for imports
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from flask import Flask, jsonify
 
 # Create Flask app with custom instance path for Vercel
+# Use /tmp for writable storage in serverless environment
 app = Flask(__name__, 
             template_folder='../templates',
             static_folder='../static',
@@ -17,7 +35,12 @@ app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or 'dev-secret-key'
 
 @app.route('/')
 def index():
-    """Simple home page"""
+    """
+    Simple home page showing deployment success.
+    
+    Returns:
+        HTML string: Success page with deployment information
+    """
     return '''
     <!DOCTYPE html>
     <html lang="en">

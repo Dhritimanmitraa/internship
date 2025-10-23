@@ -1,3 +1,21 @@
+"""
+WTForms Definitions for Flask Blog
+
+This module defines all form classes using WTForms for form validation and rendering.
+Forms are used throughout the application for user input including:
+    - User authentication (login, registration)
+    - Post creation and editing
+    - User profile management
+    - Comments
+    - Category management
+    - Search functionality
+
+Each form includes:
+    - Field definitions with validators
+    - Custom validation methods where needed
+    - Render kwargs for Bootstrap styling
+"""
+
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileField, FileAllowed
 from wtforms import StringField, PasswordField, TextAreaField, BooleanField, SubmitField, SelectField, URLField, IntegerField
@@ -5,7 +23,14 @@ from wtforms.validators import DataRequired, Email, EqualTo, Length, ValidationE
 from app.models import User, Category
 
 class LoginForm(FlaskForm):
-    """Login form"""
+    """
+    Login form for user authentication.
+    
+    Fields:
+        username: User's username
+        password: User's password
+        remember_me: Whether to remember login
+    """
     username = StringField('Username', validators=[
         DataRequired(message='Username is required'),
         Length(min=3, max=80, message='Username must be between 3 and 80 characters')

@@ -1,13 +1,38 @@
+/**
+ * Advanced Interactive Features - Flask Blog
+ * 
+ * This module provides enhanced user experience features:
+ * - Animated particle background
+ * - Dark/light theme toggle
+ * - Reading progress indicator
+ * - Lazy loading for images
+ * - Scroll reveal animations
+ * - Typing effect for hero text
+ * 
+ * Classes:
+ * - AdvancedFeatures: Core UI enhancements
+ * - EnhancedSearch: Advanced search with keyboard shortcuts
+ * - PerformanceMonitor: Web vitals and error tracking
+ * - NotificationSystem: Toast notifications
+ * - RealTimeFeatures: WebSocket integration for real-time updates
+ */
+
 // ===== ADVANCED INTERACTIVE FEATURES =====
 
 class AdvancedFeatures {
+    /**
+     * Initialize all advanced features
+     * 
+     * This constructor sets up all the interactive features when the page loads.
+     * Each feature is initialized in sequence to ensure proper setup.
+     */
     constructor() {
-        this.initParticleBackground();
-        this.initThemeToggle();
-        this.initProgressIndicator();
-        this.initLazyLoading();
-        this.initScrollReveal();
-        this.initTypingEffect();
+        this.initParticleBackground();   // Animated background particles
+        this.initThemeToggle();          // Dark/light mode switcher
+        this.initProgressIndicator();    // Reading progress bar
+        this.initLazyLoading();          // Lazy load images for performance
+        this.initScrollReveal();         // Animate elements on scroll
+        this.initTypingEffect();         // Typewriter effect for text
     }
 
     // Particle background animation

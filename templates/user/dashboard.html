@@ -212,7 +212,7 @@
                                         </td>
                                         <td>
                                             {% if post.category %}
-                                                <span class="badge category-badge" style="background-color: {{ post.category.color }};">
+                                                <span class="badge category-badge" data-category-color="{{ post.category.color }}">
                                                     {{ post.category.name }}
                                                 </span>
                                             {% else %}
@@ -321,25 +321,25 @@
 </div>
 
 <!-- Delete Confirmation Modal -->
-<div class="modal fade" id="deleteModal" tabindex="-1">
-    <div class="modal-dialog">
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Confirm Delete</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            <div class="modal-header border-0">
+                <h5 class="modal-title" id="deleteModalLabel">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <p>Are you sure you want to delete the post "<span id="postTitle"></span>"?</p>
-                <p class="text-danger"><small><i class="bi bi-exclamation-triangle me-1"></i>This action cannot be undone.</small></p>
+                <p class="mb-3">Are you sure you want to delete the post <strong>"<span id="postTitle"></span>"</strong>?</p>
+                <div class="alert alert-danger d-flex align-items-center mb-0" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                    <div>This action cannot be undone.</div>
+                </div>
             </div>
-            <div class="modal-footer">
+            <div class="modal-footer border-0">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <form id="deleteForm" method="POST" style="display: inline;">
-                    {{ csrf_token() }}
-                    <button type="submit" class="btn btn-danger">
-                        <i class="bi bi-trash me-1"></i>Delete Post
-                    </button>
-                </form>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn" onclick="handleDeleteConfirm()">
+                    <i class="bi bi-trash"></i> Delete Post
+                </button>
             </div>
         </div>
     </div>
@@ -375,12 +375,74 @@ $(document).ready(function() {
     $('.stats-card').each(function(index) {
         $(this).css('animation-delay', (index * 0.1) + 's');
     });
+
+    // Apply category badge color from data attribute (avoids inline style lint errors)
+    $('[data-category-color]').each(function() {
+        const color = $(this).attr('data-category-color');
+        if (color) {
+            $(this).css('background-color', color);
+        }
+    });
 });
 
+let deletePostId = null;
+
 function confirmDelete(postId, postTitle) {
+    deletePostId = postId;
     $('#postTitle').text(postTitle);
-    $('#deleteForm').attr('action', '/delete_post/' + postId);
-    $('#deleteModal').modal('show');
+    
+    // Use Bootstrap 5 modal API
+    const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    deleteModal.show();
+}
+
+// Handle confirm delete button click - using direct function call
+function handleDeleteConfirm() {
+    console.log('Delete button clicked!');
+    console.log('deletePostId:', deletePostId);
+    
+    if (!deletePostId) {
+        console.error('No post ID set!');
+        alert('Error: Post ID not found. Please refresh the page.');
+        return;
+    }
+    
+    // Get CSRF token
+    const csrfToken = $('meta[name="csrf-token"]').attr('content');
+    
+    console.log('Deleting post:', deletePostId);
+    console.log('CSRF Token:', csrfToken);
+    
+    // Use AJAX to delete the post
+    $.ajax({
+        url: '/delete_post/' + deletePostId,
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrfToken,
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        success: function(response) {
+            console.log('Delete successful:', response);
+            // Close modal
+            const deleteModal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+            if (deleteModal) {
+                deleteModal.hide();
+            }
+            // Reload page to see updated posts
+            window.location.reload();
+        },
+        error: function(xhr, status, error) {
+            console.error('Delete failed:', error);
+            console.error('Response:', xhr.responseText);
+            console.error('Status:', xhr.status);
+            alert('Failed to delete post. Please try again.');
+            // Close modal even on error
+            const deleteModal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+            if (deleteModal) {
+                deleteModal.hide();
+            }
+        }
+    });
 }
 </script>
 {% endblock %} 

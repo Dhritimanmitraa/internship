@@ -1,3 +1,22 @@
+"""
+Flask Routes Module
+
+This module contains all route handlers for the Flask blog application.
+Routes are organized into blueprints:
+    - main_bp: Main blog pages (home, posts, profiles)
+    - auth_bp: Authentication routes (login, register, logout)
+    - api_bp: API endpoints for AJAX functionality
+    - admin_bp: Admin panel routes
+
+Key Features:
+    - User authentication and authorization
+    - Blog post CRUD operations
+    - File upload handling (images/videos)
+    - Comment system
+    - Search functionality
+    - Category management
+"""
+
 from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify, session, abort, current_app, send_from_directory
 from flask_login import login_user, logout_user, login_required, current_user
 from datetime import datetime
@@ -10,17 +29,36 @@ from werkzeug.utils import secure_filename
 import os
 import uuid
 
-main_bp = Blueprint('main', __name__)
-auth_bp = Blueprint('auth', __name__)
-api_bp = Blueprint('api', __name__)
-admin_bp = Blueprint('admin', __name__)
+# Blueprint definitions - organize routes into logical groups
+main_bp = Blueprint('main', __name__)      # Main blog routes
+auth_bp = Blueprint('auth', __name__)      # Authentication routes
+api_bp = Blueprint('api', __name__)        # API endpoints
+admin_bp = Blueprint('admin', __name__)    # Admin panel routes
 
 def allowed_file(filename, allowed_extensions):
-    """Check if file extension is allowed"""
+    """
+    Check if uploaded file has an allowed extension.
+    
+    Args:
+        filename: Name of the uploaded file
+        allowed_extensions: List of allowed extensions (e.g., ['jpg', 'png'])
+        
+    Returns:
+        bool: True if extension is allowed, False otherwise
+    """
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in allowed_extensions
 
 def save_uploaded_file(file, folder_type='images'):
-    """Save uploaded file and return the filename"""
+    """
+    Save an uploaded file to the server and return the unique filename.
+    
+    Args:
+        file: File object from Flask request
+        folder_type: Type of folder ('images' or 'videos')
+        
+    Returns:
+        str: Unique filename of the saved file, or None if no file provided
+    """
     if file and file.filename:
         # Get file extension
         file_ext = file.filename.rsplit('.', 1)[1].lower()
@@ -63,25 +101,69 @@ def delete_uploaded_file(filename, folder_type='images'):
 @main_bp.route('/')
 @main_bp.route('/index')
 def index():
-    """Enhanced home page with categories and featured posts"""
+    """
+    Enhanced home page with categories and featured posts.
+    
+    Posts are sorted by popularity score by default, showing the most engaging
+    content first. Users can also sort by date or category.
+    """
     page = request.args.get('page', 1, type=int)
     category_id = request.args.get('category', 0, type=int)
+    sort_by = request.args.get('sort', 'popularity', type=str)  # popularity, date, likes
     
     query = Post.query.filter_by(is_published=True)
     if category_id:
         query = query.filter_by(category_id=category_id)
     
-    featured_posts = Post.query.filter_by(is_published=True, is_featured=True).limit(3).all()
+    # Featured posts are always shown first (most popular featured posts)
+    featured_posts = Post.query.filter_by(is_published=True, is_featured=True).all()
+    # Sort featured posts by popularity score
+    featured_posts = sorted(featured_posts, key=lambda p: p.calculate_popularity_score(), reverse=True)[:3]
     
-    posts = query.order_by(Post.created_at.desc()).paginate(
-        page=page, per_page=5, error_out=False)
+    # Sort posts based on user preference
+    if sort_by == 'date':
+        # Sort by most recent
+        query = query.order_by(Post.created_at.desc())
+    elif sort_by == 'likes':
+        # Sort by most likes
+        query = query.order_by(Post.like_count.desc(), Post.view_count.desc())
+    elif sort_by == 'views':
+        # Sort by most views
+        query = query.order_by(Post.view_count.desc(), Post.like_count.desc())
+    else:
+        # Default: Sort by popularity score (views + likes + comments with age bonus)
+        # We'll need to get all posts and sort in Python for this complex score
+        all_posts = query.all()
+        all_posts = sorted(all_posts, key=lambda p: p.calculate_popularity_score(), reverse=True)
+        
+        # Paginate manually
+        start = (page - 1) * 5
+        end = start + 5
+        paginated_posts = all_posts[start:end]
+        
+        # Create a pagination-like object
+        class Pagination:
+            def __init__(self, items, page, per_page, total):
+                self.items = items
+                self.page = page
+                self.per_page = per_page
+                self.total = total
+                self.pages = (total + per_page - 1) // per_page
+                self.has_next = page < self.pages
+                self.has_prev = page > 1
+        
+        posts = Pagination(paginated_posts, page, 5, len(all_posts))
+    
+    # For simpler sorts (date, likes, views), use SQL ordering
+    if sort_by != 'popularity':
+        posts = query.paginate(page=page, per_page=5, error_out=False)
     
     categories = Category.query.order_by(Category.name).all()
     
     search_form = SearchForm()
     return render_template('index.html', title='Home', posts=posts, 
                          featured_posts=featured_posts, categories=categories, 
-                         search_form=search_form, current_category=category_id)
+                         search_form=search_form, current_category=category_id, sort_by=sort_by)
 
 @main_bp.route('/dashboard')
 @login_required
@@ -228,7 +310,11 @@ def edit_post(id):
 @main_bp.route('/delete_post/<int:id>', methods=['POST'])
 @login_required
 def delete_post(id):
-    """Delete a post (author or admin)"""
+    """
+    Delete a post (author or admin).
+    
+    Handles both regular form submissions and AJAX requests.
+    """
     post = Post.query.get_or_404(id)
     if post.user_id != current_user.id and not current_user.is_admin:
         abort(403)
@@ -241,6 +327,15 @@ def delete_post(id):
     
     db.session.delete(post)
     db.session.commit()
+    
+    # Check if this is an AJAX request
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.headers.get('Content-Type') == 'application/json':
+        return jsonify({
+            'success': True,
+            'message': 'Post deleted successfully'
+        })
+    
+    # Regular form submission - flash and redirect
     flash('Your post has been deleted!', 'success')
     next_url = request.referrer or url_for('main.dashboard')
     return redirect(next_url)
@@ -248,23 +343,38 @@ def delete_post(id):
 @main_bp.route('/post/<slug>')
 @main_bp.route('/post/<int:id>')
 def view_post(slug=None, id=None):
-    """Enhanced post view with comments and engagement"""
+    """
+    Enhanced post view with comments and engagement tracking.
+    
+    Tracks views with unique identifier to prevent duplicate counting.
+    Shows related posts sorted by popularity score.
+    """
     if slug:
         post = Post.query.filter_by(slug=slug, is_published=True).first_or_404()
     else:
         post = Post.query.filter_by(id=id, is_published=True).first_or_404()
     
-    post.increment_views()
+    # Track view with unique identifier (IP + user agent hash)
+    # This helps prevent duplicate views from the same user
+    user_identifier = request.environ.get('REMOTE_ADDR', 'unknown')
+    if current_user.is_authenticated:
+        user_identifier = f"user_{current_user.id}"
+    
+    post.increment_views(unique_viewer_id=user_identifier)
     
     comments = Comment.query.filter_by(post_id=post.id, is_approved=True).order_by(Comment.created_at.desc()).all()
     
     comment_form = CommentForm()
     
-    related_posts = Post.query.filter(
+    # Get related posts sorted by popularity score
+    related_posts_query = Post.query.filter(
         Post.id != post.id,
         Post.is_published == True,
         Post.category_id == post.category_id if post.category_id else True
-    ).order_by(Post.view_count.desc()).limit(3).all()
+    ).all()
+    
+    # Sort by popularity score instead of just view count
+    related_posts = sorted(related_posts_query, key=lambda p: p.calculate_popularity_score(), reverse=True)[:3]
     
     return render_template('post_detail.html', title=post.title, post=post, 
                          comments=comments, comment_form=comment_form, related_posts=related_posts)
@@ -516,11 +626,25 @@ def validate_email():
 @api_bp.route('/like_post/<int:id>', methods=['POST'])
 @login_required
 def like_post(id):
-    """Like/unlike a post"""
+    """
+    Like a post and return updated like count.
+    
+    Note: This is a simple implementation. In production, you'd want to:
+    - Track which users have liked which posts (to prevent double-liking)
+    - Support unliking functionality
+    - Cache popularity scores for better performance
+    """
     post = Post.query.get_or_404(id)
     post.like_count += 1
     db.session.commit()
-    return jsonify({'likes': post.like_count})
+    
+    # Return updated engagement metrics
+    return jsonify({
+        'likes': post.like_count,
+        'views': post.view_count,
+        'popularity_score': round(post.calculate_popularity_score(), 2),
+        'popularity_tier': post.get_popularity_tier()
+    })
 
 @admin_bp.route('/categories')
 @login_required

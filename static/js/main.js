@@ -1,8 +1,25 @@
+/**
+ * Main JavaScript File - Flask Blog Application
+ * 
+ * This file handles all client-side interactivity for the Flask blog:
+ * - CSRF token management for AJAX requests
+ * - Real-time search functionality
+ * - Form validation
+ * - User feedback (alerts, toasts)
+ * - Dashboard statistics
+ * - Post management
+ * - Accessibility enhancements
+ * 
+ * Dependencies: jQuery, Bootstrap
+ */
+
 $(document).ready(function() {
     // CSRF Token setup for AJAX requests
+    // Protect against Cross-Site Request Forgery attacks
     const csrfToken = $('meta[name=csrf-token]').attr('content');
     $.ajaxSetup({
         beforeSend: function(xhr, settings) {
+            // Only add CSRF token to non-safe methods (POST, PUT, DELETE, etc.)
             if (!/^(GET|HEAD|OPTIONS|TRACE)$/i.test(settings.type) && !this.crossDomain) {
                 xhr.setRequestHeader("X-CSRFToken", csrfToken);
             }
@@ -10,7 +27,7 @@ $(document).ready(function() {
     });
 
     // Global variables
-    let searchTimeout;
+    let searchTimeout;  // Used for debouncing search input
     
     // ===== SEARCH FUNCTIONALITY =====
     $('#searchInput').on('input', function() {
